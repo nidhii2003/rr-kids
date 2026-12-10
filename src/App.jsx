@@ -8,14 +8,16 @@ import QuickViewModal from './components/QuickViewModal';
 import CartDrawer from './components/CartDrawer';
 import Contact from './components/Contact';
 import Footer from './components/Footer';
-import { ShoppingBag } from 'lucide-react';
+import { ShoppingBag, ArrowUp } from 'lucide-react';
 
 export default function App() {
   const [cartItems, setCartItems] = useState([]);
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState(null);
+  const [selectedColor, setSelectedColor] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [activeSection, setActiveSection] = useState('home');
+  const [showScrollTop, setShowScrollTop] = useState(false);
   const [toasts, setToasts] = useState([]);
 
   // Read saved cart items on boot
@@ -45,23 +47,39 @@ export default function App() {
     }, 3000);
   };
 
-  const handleAddToInquiry = (product, quantity) => {
-    const existingIndex = cartItems.findIndex(item => item.id === product.id);
-    let newCart = [...cartItems];
+  const handleAddToInquiry = (product, quantity, color = null) => {
+    const colorName = color?.name || null;
+    const itemImage = color?.image || product.image;
+    const cartKey = colorName ? `${product.id}::${colorName}` : String(product.id);
+    const existingIndex = cartItems.findIndex(
+      (item) => (item.cartKey || String(item.id)) === cartKey
+    );
+    const newCart = [...cartItems];
 
     if (existingIndex > -1) {
-      newCart[existingIndex].quantity += quantity;
+      newCart[existingIndex] = {
+        ...newCart[existingIndex],
+        quantity: newCart[existingIndex].quantity + quantity,
+      };
     } else {
-      newCart.push({ ...product, quantity });
+      newCart.push({
+        ...product,
+        image: itemImage,
+        selectedColor: colorName,
+        cartKey,
+        quantity,
+      });
     }
 
     saveCart(newCart);
-    showToast(`Added ${quantity} pack(s) of ${product.name} to inquiry list!`);
+    showToast(
+      `Added ${quantity} pack(s) of ${product.name}${colorName ? ` (${colorName})` : ''} to inquiry list!`
+    );
   };
 
-  const handleUpdateQty = (productId, quantity) => {
-    const newCart = cartItems.map(item => {
-      if (item.id === productId) {
+  const handleUpdateQty = (itemKey, quantity) => {
+    const newCart = cartItems.map((item) => {
+      if ((item.cartKey || String(item.id)) === itemKey) {
         return { ...item, quantity: Math.max(item.minOrderQty || 1, quantity) };
       }
       return item;
@@ -69,17 +87,23 @@ export default function App() {
     saveCart(newCart);
   };
 
-  const handleRemoveItem = (productId) => {
-    const itemToRemove = cartItems.find(item => item.id === productId);
-    const newCart = cartItems.filter(item => item.id !== productId);
+  const handleRemoveItem = (itemKey) => {
+    const itemToRemove = cartItems.find(
+      (item) => (item.cartKey || String(item.id)) === itemKey
+    );
+    const newCart = cartItems.filter(
+      (item) => (item.cartKey || String(item.id)) !== itemKey
+    );
     saveCart(newCart);
     if (itemToRemove) {
-      showToast(`Removed ${itemToRemove.name} from inquiry list.`);
+      const colorSuffix = itemToRemove.selectedColor ? ` (${itemToRemove.selectedColor})` : '';
+      showToast(`Removed ${itemToRemove.name}${colorSuffix} from inquiry list.`);
     }
   };
 
-  const handleQuickView = (product) => {
+  const handleQuickView = (product, color = null) => {
     setSelectedProduct(product);
+    setSelectedColor(color);
     setIsModalOpen(true);
   };
 
@@ -91,9 +115,11 @@ export default function App() {
     };
   }, [isCartOpen, isModalOpen]);
 
-  // Scroll section listener to highlight active nav link
+  // Scroll section listener to highlight active nav link & toggle back-to-top FAB
   useEffect(() => {
     const handleScroll = () => {
+      setShowScrollTop(window.scrollY > 200);
+
       const sections = ['home', 'about', 'products', 'events', 'contact'];
       const headerHeight = document.querySelector('header')?.offsetHeight || 80;
       const scrollPos = window.scrollY + headerHeight + 40;
@@ -111,9 +137,15 @@ export default function App() {
       }
     };
 
+    handleScroll();
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
+
+  const handleScrollToTop = () => {
+    setActiveSection('home');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   const totalCartCount = cartItems.reduce((acc, item) => acc + item.quantity, 0);
 
@@ -150,16 +182,32 @@ export default function App() {
 
       <Footer />
 
-      {/* Floating cart trigger */}
-      {totalCartCount > 0 && (
-        <button 
-          className="floating-cart" 
-          onClick={() => setIsCartOpen(true)}
-          aria-label="Open Inquiry Cart"
-        >
-          <ShoppingBag size={24} />
-          <span className="floating-cart-badge">{totalCartCount}</span>
-        </button>
+      {/* Bottom-right floating action buttons */}
+      {(showScrollTop || totalCartCount > 0) && (
+        <div className="fab-stack">
+          {showScrollTop && (
+            <button
+              type="button"
+              className="scroll-top-btn"
+              onClick={handleScrollToTop}
+              aria-label="Scroll back to top"
+              title="Back to top"
+            >
+              <ArrowUp size={22} />
+            </button>
+          )}
+
+          {totalCartCount > 0 && (
+            <button 
+              className="floating-cart" 
+              onClick={() => setIsCartOpen(true)}
+              aria-label="Open Inquiry Cart"
+            >
+              <ShoppingBag size={24} />
+              <span className="floating-cart-badge">{totalCartCount}</span>
+            </button>
+          )}
+        </div>
       )}
 
       {/* Slide-out Cart Drawer */}
@@ -174,6 +222,7 @@ export default function App() {
       {/* Quick View Modal */}
       <QuickViewModal 
         product={selectedProduct}
+        initialColor={selectedColor}
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         onAddToInquiry={handleAddToInquiry}

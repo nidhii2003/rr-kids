@@ -1,17 +1,27 @@
 import React, { useState, useEffect } from 'react';
 import { X, Plus, Minus, ShoppingCart } from 'lucide-react';
 
-export default function QuickViewModal({ product, isOpen, onClose, onAddToInquiry }) {
+export default function QuickViewModal({ product, initialColor, isOpen, onClose, onAddToInquiry }) {
   const [quantity, setQuantity] = useState(1);
+  const [selectedColorIndex, setSelectedColorIndex] = useState(0);
 
-  // Reset quantity to minimum order quantity when product changes
+  // Reset quantity and selected color when product or initialColor changes
   useEffect(() => {
     if (product) {
       setQuantity(product.minOrderQty || 1);
+      const colors = product.colors || [];
+      const initialIndex = initialColor
+        ? colors.findIndex((c) => c.name === initialColor.name)
+        : 0;
+      setSelectedColorIndex(initialIndex >= 0 ? initialIndex : 0);
     }
-  }, [product]);
+  }, [product, initialColor]);
 
   if (!isOpen || !product) return null;
+
+  const colors = product.colors || [];
+  const activeColor = colors[selectedColorIndex] || null;
+  const displayImage = activeColor?.image || product.image;
 
   const handleIncrement = () => {
     setQuantity(prev => prev + 1);
@@ -22,7 +32,7 @@ export default function QuickViewModal({ product, isOpen, onClose, onAddToInquir
   };
 
   const handleAddClick = () => {
-    onAddToInquiry(product, quantity);
+    onAddToInquiry(product, quantity, activeColor);
     onClose();
   };
 
@@ -34,13 +44,44 @@ export default function QuickViewModal({ product, isOpen, onClose, onAddToInquir
         </button>
         
         <div className="modal-image-wrapper">
-          <img src={product.image} alt={product.name} className="modal-image" />
+          <img
+            src={displayImage}
+            alt={activeColor ? `${product.name} - ${activeColor.name}` : product.name}
+            className="modal-image"
+          />
         </div>
         
         <div className="modal-info-panel">
           <span className="modal-category">{product.category}</span>
           <h2 className="modal-title">{product.name}</h2>
           <p className="modal-description">{product.description}</p>
+
+          {colors.length > 0 && (
+            <div className="modal-color-section">
+              <span className="modal-color-label">
+                Color: <strong>{activeColor?.name}</strong>
+              </span>
+              <div className="modal-color-options" role="radiogroup" aria-label="Choose product color">
+                {colors.map((color, index) => (
+                  <button
+                    key={color.name}
+                    type="button"
+                    role="radio"
+                    aria-checked={index === selectedColorIndex}
+                    className={`color-option-btn ${index === selectedColorIndex ? 'active' : ''}`}
+                    onClick={() => setSelectedColorIndex(index)}
+                  >
+                    <span
+                      className="color-option-dot"
+                      style={{ backgroundColor: color.hex }}
+                      aria-hidden="true"
+                    />
+                    <span>{color.name}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
           
           <div className="modal-pack-info">
             <strong>Wholesale Packaging Specifications</strong>

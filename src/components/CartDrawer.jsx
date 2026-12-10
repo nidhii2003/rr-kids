@@ -49,7 +49,8 @@ export default function CartDrawer({
     messageText += `\n*Inquiry Catalog Items:*\n`;
     
     cartItems.forEach((item, index) => {
-      messageText += `${index + 1}. ${item.name} (${item.category})\n`;
+      const colorLabel = item.selectedColor ? ` - Color: ${item.selectedColor}` : '';
+      messageText += `${index + 1}. ${item.name}${colorLabel} (${item.category})\n`;
       messageText += `   - Pack Type: ${item.packInfo}\n`;
       messageText += `   - Quantity: ${item.quantity} Pack(s)\n`;
     });
@@ -90,14 +91,23 @@ export default function CartDrawer({
           ) : (
             <>
               <div className="cart-items-list">
-                {cartItems.map((item) => (
-                  <div key={item.id} className="cart-item">
+                {cartItems.map((item) => {
+                  const itemKey = item.cartKey || String(item.id);
+                  return (
+                  <div key={itemKey} className="cart-item">
                     <div className="cart-item-image-wrapper">
-                      <img src={item.image} alt={item.name} className="cart-item-image" />
+                      <img
+                        src={item.image}
+                        alt={item.selectedColor ? `${item.name} - ${item.selectedColor}` : item.name}
+                        className="cart-item-image"
+                      />
                     </div>
                     
                     <div className="cart-item-info">
                       <h4 className="cart-item-name">{item.name}</h4>
+                      {item.selectedColor && (
+                        <p className="cart-item-color">Color: {item.selectedColor}</p>
+                      )}
                       <p className="cart-item-details">{item.packInfo}</p>
                       
                       <div className="cart-item-qty-row">
@@ -106,7 +116,7 @@ export default function CartDrawer({
                           <button 
                             className="qty-btn" 
                             style={{ width: '28px', height: '28px' }}
-                            onClick={() => onUpdateQty(item.id, item.quantity - 1)}
+                            onClick={() => onUpdateQty(itemKey, item.quantity - 1)}
                             disabled={item.quantity <= (item.minOrderQty || 1)}
                           >
                             -
@@ -115,7 +125,7 @@ export default function CartDrawer({
                           <button 
                             className="qty-btn" 
                             style={{ width: '28px', height: '28px' }}
-                            onClick={() => onUpdateQty(item.id, item.quantity + 1)}
+                            onClick={() => onUpdateQty(itemKey, item.quantity + 1)}
                           >
                             +
                           </button>
@@ -123,7 +133,7 @@ export default function CartDrawer({
                         
                         <button 
                           className="cart-item-remove" 
-                          onClick={() => onRemoveItem(item.id)}
+                          onClick={() => onRemoveItem(itemKey)}
                           aria-label="Remove item"
                           style={{ marginLeft: 'auto' }}
                         >
@@ -132,7 +142,8 @@ export default function CartDrawer({
                       </div>
                     </div>
                   </div>
-                ))}
+                  );
+                })}
               </div>
 
               <div className="inquiry-form-panel">

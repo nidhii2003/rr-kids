@@ -1,5 +1,68 @@
 export const products = [
   {
+    id: 21,
+    name: "Product 1",
+    category: "Cargo Pant Shirt",
+    image: "images/33200-cream.jpeg",
+    description: "D.NO. 33200 — Textured collared half-sleeve shirt with ethnic geometric embroidery paired with utility cargo trousers.",
+    packInfo: "Pack of 7 sizes (2-8 Years)",
+    minOrderQty: 1,
+    colors: [
+      { name: "Cream", hex: "#EFE7D6", image: "images/33200-cream.jpeg" },
+      { name: "Brown", hex: "#6B5038", image: "images/33200-brown.jpeg" }
+    ]
+  },
+  {
+    id: 22,
+    name: "Product 2",
+    category: "Modi Jacket",
+    image: "images/33231-purple.jpeg",
+    description: "D.NO. 33231 — Tailored mandarin-collar waistcoat-style shirt with metallic buttons and chest motif embroidery, paired with formal trousers.",
+    packInfo: "Pack of 6 sizes (0-5 Years)",
+    minOrderQty: 1,
+    colors: [
+      { name: "Purple", hex: "#9E8AA3", image: "images/33231-purple.jpeg" },
+      { name: "Fawn", hex: "#D6CBB4", image: "images/33231-fawn.jpeg" },
+      { name: "Grey", hex: "#8E9185", image: "images/33231-grey.jpeg" }
+    ]
+  },
+  {
+    id: 23,
+    name: "Product 3",
+    category: "Modi Jacket",
+    image: "images/33207-sage.jpeg",
+    description: "D.NO. 33207 — Mandarin-collar textured jacket-look top with handcrafted floral threadwork paired with tailored trousers.",
+    packInfo: "Pack of 5 sizes (1-5 Years)",
+    minOrderQty: 1,
+    colors: [
+      { name: "Sage Green", hex: "#9FB2AC", image: "images/33207-sage.jpeg" },
+      { name: "Sand", hex: "#D9C39E", image: "images/33207-sand.jpeg" }
+    ]
+  },
+  {
+    id: 24,
+    name: "Product 4",
+    category: "Checks",
+    image: "images/33223-dark-blue.jpeg",
+    description: "D.NO. 33223 — Soft checked roll-up sleeve shirt with dual flap pockets paired with stretch cargo denim jeans.",
+    packInfo: "Pack of 9 sizes (2-10 Years)",
+    minOrderQty: 1,
+    colors: [
+      { name: "Dark Blue", hex: "#213659", image: "images/33223-dark-blue.jpeg" },
+      { name: "Blue", hex: "#4D6D9A", image: "images/33223-blue.jpeg" },
+      { name: "Light Blue", hex: "#7FA3B8", image: "images/33223-light-blue.jpeg" }
+    ]
+  },
+  {
+    id: 25,
+    name: "Product 5",
+    category: "Cargo Pant Shirt",
+    image: "images/33219-white.jpeg",
+    description: "D.NO. 33219 — Breathable textured white shirt with floral chest embroidery paired with khaki utility cargo trousers.",
+    packInfo: "Pack of 8 sizes (3-10 Years)",
+    minOrderQty: 1
+  },
+  {
     id: 1,
     name: "Trendy Jacket",
     category: "Royal Looks",

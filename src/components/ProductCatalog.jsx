@@ -3,7 +3,16 @@ import { Search, Info } from 'lucide-react';
 import ProductCard from './ProductCard';
 import { products } from '../data/products';
 
-const CATEGORIES = ['All', 'Casual', 'Semi Formals', 'Trendy Trads', 'Royal Looks'];
+const CATEGORIES = [
+  'All',
+  'Casual',
+  'Semi Formals',
+  'Trendy Trads',
+  'Royal Looks',
+  'Modi Jacket',
+  'Cargo Pant Shirt',
+  'Checks',
+];
 
 export default function ProductCatalog({ onQuickView }) {
   const [searchTerm, setSearchTerm] = useState('');
@@ -12,8 +21,10 @@ export default function ProductCatalog({ onQuickView }) {
   const filteredProducts = useMemo(() => {
     return products.filter((product) => {
       const matchesCategory = activeCategory === 'All' || product.category === activeCategory;
-      const matchesSearch = product.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                            product.description.toLowerCase().includes(searchTerm.toLowerCase());
+      const query = searchTerm.toLowerCase();
+      const matchesSearch = product.name.toLowerCase().includes(query) ||
+                            product.description.toLowerCase().includes(query) ||
+                            (product.colors?.some((c) => c.name.toLowerCase().includes(query)) ?? false);
       return matchesCategory && matchesSearch;
     });
   }, [searchTerm, activeCategory]);
