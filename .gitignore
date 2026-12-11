@@ -25,3 +25,4 @@ AGENTS.md
 *.sln
 *.sw?
 =
+.netlify

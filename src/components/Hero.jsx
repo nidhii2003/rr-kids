@@ -15,7 +15,7 @@ export default function Hero({ onExploreClick }) {
         </div>
         <div className="hero-image-wrapper">
           <div className="hero-image-frame">
-            <img src="images/bharat.jpeg" alt="Bharat Rijhwani R.R Kids Store owner" />
+            <img src="images/hero-logo.jpeg" alt="R.R Kids Logo" />
           </div>
           <div className="hero-circle-accent"></div>
         </div>
